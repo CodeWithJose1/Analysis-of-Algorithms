@@ -28,6 +28,9 @@ $(BUILD)/bench_opt: bench/bench_opt.cpp $(LIB) $(HDR) | $(BUILD)
 $(BUILD)/bench_opt_native: bench/bench_opt.cpp $(LIB) $(HDR) | $(BUILD)
 	$(CXX) $(NATIVE_FLAGS) $(INC) $< $(LIB) -o $@
 
+$(BUILD)/bench_cases: bench/bench_cases.cpp $(LIB) $(HDR) | $(BUILD)
+	$(CXX) $(CXXFLAGS) $(INC) $< $(LIB) -o $@
+
 $(BUILD):
 	mkdir -p $(BUILD)
 
@@ -60,6 +63,12 @@ bench-opt-quick: $(BUILD)/bench_opt $(BUILD)/bench_opt_native system-info
 	$(PIN) ./$(BUILD)/bench_opt --quick results
 	$(PIN) ./$(BUILD)/bench_opt_native --quick --tag native results
 
+bench-cases: $(BUILD)/bench_cases system-info
+	$(PIN) ./$(BUILD)/bench_cases results
+
+bench-cases-quick: $(BUILD)/bench_cases system-info
+	$(PIN) ./$(BUILD)/bench_cases --quick results
+
 dtmf: $(BUILD)/dtmf_demo
 	mkdir -p results
 	./$(BUILD)/dtmf_demo results
@@ -71,9 +80,12 @@ plots:
 plots-opt:
 	python3 scripts/plot_opt.py results figures
 
+plots-cases:
+	python3 scripts/plot_cases.py results figures
+
 clean:
 	rm -rf $(BUILD) data
 
-.PHONY: all test validate system-info bench bench-quick bench-opt bench-opt-quick dtmf plots plots-opt clean
+.PHONY: all test validate system-info bench bench-quick bench-opt bench-opt-quick bench-cases bench-cases-quick dtmf plots plots-opt plots-cases clean
 
 

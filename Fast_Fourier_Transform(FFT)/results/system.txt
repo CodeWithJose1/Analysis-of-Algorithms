@@ -12,7 +12,7 @@ Thread(s) per core:                      2
 Core(s) per socket:                      10
 Socket(s):                               1
 Stepping:                                2
-CPU(s) scaling MHz:                      64%
+CPU(s) scaling MHz:                      39%
 CPU max MHz:                             4900,0000
 CPU min MHz:                             400,0000
 BogoMIPS:                                5836,80
@@ -46,4 +46,4 @@ Vulnerability Vmscape:                   Mitigation; IBPB before exit to userspa
 
 g++ (GCC) 16.2.1 20260819 (Red Hat 16.2.1-2)
 CXXFLAGS=-std=c++17 -O2 -Wall -Wextra -pedantic
-sáb 28 nov 2026 23:23:04 -05
+sáb 28 nov 2026 23:31:25 -05

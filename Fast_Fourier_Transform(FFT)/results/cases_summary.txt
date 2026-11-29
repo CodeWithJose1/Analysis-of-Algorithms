@@ -1,0 +1,25 @@
+E6 (N=262144): time relative to Gaussian input
+  method               gaussian     zeros  constant   impulse      tone    sparse subnormal   one_nan   one_inf
+  pI_table                 1.00      1.01      1.01      1.01      0.99      1.01      8.67      1.01      1.01
+  plan_radix4              1.00      0.97      0.96      0.98      0.97      0.97     51.04      0.97      0.96
+  real_radix4              1.00      1.07      1.03      1.04      1.03      1.03     52.21      1.02      1.02
+  plan_radix4_ftz          1.00      0.95      0.96      0.95      0.98      1.00      0.97      0.96      0.96
+  max/min over the six normal inputs: 1.07x  (data-oblivious if ~1)
+  subnormal input, plan radix-4: 51x slower
+  ... with FTZ/DAZ: 0.98x of the Gaussian time
+  one NaN / one infinity: at most 1.02x
+
+E7 memory at the largest N (in units of the input size, 16 N bytes):
+  Naive DFT                        N=    8192  peak extra   2.00   total allocated    2.00
+  FFT recursive                    N= 1048576  peak extra   3.00   total allocated   41.00
+  Pres. I iterative (table)        N= 1048576  peak extra   0.50   total allocated    1.00
+  Pres. I iterative (recurrence)   N= 1048576  peak extra   0.00   total allocated    0.00
+  Plan construction                N= 1048576  peak extra   2.75   total allocated    3.50
+  Plan radix-4 (execute)           N= 1048576  peak extra   0.00   total allocated    0.00
+  Plan real input                  N= 1048576  peak extra   1.00   total allocated    1.00
+  Bluestein, N = 2^k + 1           N= 1048577  peak extra  11.00   total allocated   22.00
+
+E8 Bluestein in the octave [16384, 32768], cost / (c N log2 N):
+  worst  (N just above 2^k): measured  14.1   theory  13.7
+  best   (N just below 2^(k+1)): measured   6.7   theory   6.4
+  average over the octave: measured   9.5   theory   9.2
