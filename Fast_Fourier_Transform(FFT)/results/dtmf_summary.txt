@@ -1,0 +1,12 @@
+Goertzel (K frequencies) vs real FFT (all bins), time per window:
+  N=256    FFT     0.60 us | K=8: separate     3.61 us, interleaved     0.80 us | best Goertzel slower than FFT from K = 2
+  N=1024   FFT     2.75 us | K=8: separate    15.39 us, interleaved     3.09 us | best Goertzel slower than FFT from K = 2
+  N=4096   FFT    14.75 us | K=8: separate    62.49 us, interleaved    12.26 us | best Goertzel slower than FFT from K = 32
+  N=16384  FFT    73.47 us | K=8: separate   250.89 us, interleaved    48.87 us | best Goertzel slower than FFT from K = 32
+
+Synthetic set (development), key error rate by SNR:
+  fs      method          30dB      20dB      10dB       5dB       0dB      -5dB
+  8000    fft             0.0%      0.0%      0.0%      0.0%      0.0%     44.4%
+  8000    goertzel        0.0%      0.0%      0.0%      0.0%      0.0%     41.7%
+  44100   fft             0.0%      0.0%      0.0%      0.0%      0.0%      0.0%
+  44100   goertzel        2.8%      0.0%      0.0%      0.0%      0.0%      0.0%
