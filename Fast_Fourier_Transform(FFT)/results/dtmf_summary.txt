@@ -1,12 +1,33 @@
 Goertzel (K frequencies) vs real FFT (all bins), time per window:
-  N=256    FFT     0.60 us | K=8: separate     3.61 us, interleaved     0.80 us | best Goertzel slower than FFT from K = 2
-  N=1024   FFT     2.75 us | K=8: separate    15.39 us, interleaved     3.09 us | best Goertzel slower than FFT from K = 2
-  N=4096   FFT    14.75 us | K=8: separate    62.49 us, interleaved    12.26 us | best Goertzel slower than FFT from K = 32
-  N=16384  FFT    73.47 us | K=8: separate   250.89 us, interleaved    48.87 us | best Goertzel slower than FFT from K = 32
+  N=256    FFT     0.57 us | K=8: separate     3.64 us, interleaved     0.80 us | best Goertzel slower than FFT from K = 2
+  N=1024   FFT     2.69 us | K=8: separate    15.30 us, interleaved     3.07 us | best Goertzel slower than FFT from K = 2
+  N=4096   FFT    12.79 us | K=8: separate    62.13 us, interleaved    12.24 us | best Goertzel slower than FFT from K = 16
+  N=16384  FFT    72.41 us | K=8: separate   251.17 us, interleaved    48.88 us | best Goertzel slower than FFT from K = 32
 
 Synthetic set (development), key error rate by SNR:
-  fs      method          30dB      20dB      10dB       5dB       0dB      -5dB
-  8000    fft             0.0%      0.0%      0.0%      0.0%      0.0%     44.4%
-  8000    goertzel        0.0%      0.0%      0.0%      0.0%      0.0%     41.7%
-  44100   fft             0.0%      0.0%      0.0%      0.0%      0.0%      0.0%
-  44100   goertzel        2.8%      0.0%      0.0%      0.0%      0.0%      0.0%
+  channel     fs      method          30dB      20dB      10dB       5dB       0dB      -5dB
+  electrical  8000    fft             0.0%      0.0%      0.0%      0.0%      0.0%     47.2%
+  electrical  8000    goertzel        0.0%      0.0%      0.0%      0.0%      0.0%     38.9%
+  electrical  44100   fft             0.0%      0.0%      0.0%      0.0%      0.0%      0.0%
+  electrical  44100   goertzel        0.0%      0.0%      0.0%      0.0%      0.0%      0.0%
+  acoustic    8000    fft             0.0%      2.8%     11.1%     16.7%     55.6%     63.9%
+  acoustic    8000    goertzel        5.6%      8.3%     25.0%     19.4%     63.9%     66.7%
+  acoustic    44100   fft             0.0%      0.0%      0.0%      0.0%      8.3%     27.8%
+  acoustic    44100   goertzel        0.0%      0.0%      0.0%      2.8%      8.3%     16.7%
+
+Real recordings (test set, never used for tuning):
+  quiet_1.wav            fft       expected 0986752872*#   decoded 099867752872*# errors 2
+  quiet_1.wav            goertzel  expected 0986752872*#   decoded 099867552872*# errors 2
+  quiet_2.wav            fft       expected 0986852872*#   decoded 099868528872*# errors 2
+  quiet_2.wav            goertzel  expected 0986852872*#   decoded 099868528872*# errors 2
+  noise_1.wav            fft       expected 0123456789*#   decoded 01234567894*44# errors 3
+  noise_1.wav            goertzel  expected 0123456789*#   decoded 401234567894*44# errors 4
+  far_1.wav              fft       expected 0123456789*#   decoded 12344556789*   errors 4
+  far_1.wav              goertzel  expected 0123456789*#   decoded 1233455667899*### errors 7
+  TOTAL fft: 11 errors in 48 keys (22.9%)
+  TOTAL goertzel: 15 errors in 48 keys (31.2%)
+  decoding speed (FFT): 9,551x faster than real time (median)
+
+Post-hoc (FFT, robust spectral-median noise floor), synthetic set: 9.0% key errors
+
+Post-hoc (FFT, robust spectral-median noise floor), real set: 64.6% key errors

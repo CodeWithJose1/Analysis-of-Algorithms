@@ -41,6 +41,7 @@ int main(int argc, char** argv) {
         else if (a == "--release") params.release_frames = int(next());
         else if (a == "--hop") params.hop_divisor = int(next());
         else if (a == "--neighbors") params.fft_neighbors = int(next());
+        else if (a == "--robust-noise") params.robust_noise = true;
         else if (a == "--quiet") quiet = true;
         else pos.push_back(a);
     }

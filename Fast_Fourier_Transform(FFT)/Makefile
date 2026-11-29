@@ -116,6 +116,12 @@ dtmf-eval: $(BUILD)/dtmf_eval
 	@if [ -f datasets/dtmf/labels.csv ]; then ./$(BUILD)/dtmf_eval datasets/dtmf/labels.csv results/dtmf_real_eval.csv data/frames; \
 	else echo "No recordings yet: datasets/dtmf/labels.csv not found"; fi
 
+# Post-hoc experiment (see Params::robust_noise): same evaluation with the
+# spectral-median noise estimator. Reported separately from the test result.
+dtmf-posthoc: $(BUILD)/dtmf_eval
+	./$(BUILD)/dtmf_eval data/dtmf_synth/labels.csv results/dtmf_synth_eval_posthoc.csv --robust-noise --quiet
+	@if [ -f datasets/dtmf/labels.csv ]; then ./$(BUILD)/dtmf_eval datasets/dtmf/labels.csv results/dtmf_real_eval_posthoc.csv --robust-noise; fi
+
 bench-goertzel: $(BUILD)/bench_goertzel system-info
 	$(PIN) ./$(BUILD)/bench_goertzel results
 
@@ -145,6 +151,6 @@ plots-dtmf:
 clean:
 	rm -rf $(BUILD) data
 
-.PHONY: all test validate system-info bench bench-quick bench-opt bench-opt-quick bench-cases bench-cases-quick bench-libs bench-libs-quick bench-bigint bench-bigint-quick dtmf-synth dtmf-eval bench-goertzel dtmf plots plots-opt plots-cases plots-libs plots-bigint plots-dtmf clean
+.PHONY: all test validate system-info bench bench-quick bench-opt bench-opt-quick bench-cases bench-cases-quick bench-libs bench-libs-quick bench-bigint bench-bigint-quick dtmf-synth dtmf-eval dtmf-posthoc bench-goertzel dtmf plots plots-opt plots-cases plots-libs plots-bigint plots-dtmf clean
 
 

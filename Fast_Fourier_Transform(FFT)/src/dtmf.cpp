@@ -84,6 +84,7 @@ Result decode(const std::vector<double>& x, double fs, Method method, const Para
 
     const fft::RealFftPlan plan(n);
     std::vector<double> y(n);
+    fft::Signal spectrum;
     char active = 0, run_key = 0;
     int run_len = 0;
     for (std::size_t f = 0; f < starts.size(); ++f) {
@@ -103,7 +104,8 @@ Result decode(const std::vector<double>& x, double fs, Method method, const Para
             goertzel_powers(y.data(), n, freqs, 8, fs, g);  // all 8 tones in one pass
             for (int i = 0; i < 4; ++i) { pr[i] = tone_power(g[i]); pc[i] = tone_power(g[4 + i]); }
         } else {
-            const fft::Signal X = plan.forward(y);
+            spectrum = plan.forward(y);
+            const fft::Signal& X = spectrum;
             auto peak = [&](double freq) {  // largest bin that can contain a tone of this frequency
                 const double bin = fs / double(n);
                 long lo, hi;
@@ -124,9 +126,20 @@ Result decode(const std::vector<double>& x, double fs, Method method, const Para
         }
 
         const Best r = strongest(pr), c = strongest(pc);
-        // Noise power = what is left after removing the two candidate tones.
-        const double noise = std::max(frame_power - r.p1 - c.p1, 1e-15 * frame_power + 1e-300);
-        const double per_bin_noise = noise_gain * noise;
+        double per_bin_noise;
+        if (p.robust_noise && method == Method::Fft) {
+            // Median bin power of the voice band, converted to the same "tone power"
+            // units; for noise, |X_k|^2 is exponential: median = ln 2 * mean.
+            std::vector<double> band;
+            for (std::size_t k = std::size_t(300.0 * n / fs); k <= std::min(n / 2, std::size_t(3400.0 * n / fs)); ++k)
+                band.push_back(std::norm(spectrum[k]));
+            std::nth_element(band.begin(), band.begin() + band.size() / 2, band.end());
+            per_bin_noise = std::max(tone_power(band[band.size() / 2] / std::log(2.0)), 1e-300);
+        } else {
+            // Noise power = what is left after removing the two candidate tones.
+            const double noise = std::max(frame_power - r.p1 - c.p1, 1e-15 * frame_power + 1e-300);
+            per_bin_noise = noise_gain * noise;
+        }
         const double snr_db = 10.0 * std::log10(std::max(std::min(r.p1, c.p1), 1e-300) / per_bin_noise);
         const double twist_db = 10.0 * std::log10(std::max(r.p1, 1e-300) / std::max(c.p1, 1e-300));
         // A window without energy (digital silence, below -100 dBFS) holds no key: without

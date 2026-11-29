@@ -23,7 +23,11 @@ struct Params {
     // per-bin SNR grows with N: the processing gain of the transform.
     double min_tone_snr_db = 10.0;
     double min_dominance = 4.0;   // strongest / second strongest in each group (6 dB)
-    double max_twist_db = 8.0;    // |row power / column power| in dB (ITU-style limit)
+    // |row power / column power| in dB. The telephone standard allows 8 dB on a
+    // LINE; recorded through the air, small phone speakers attenuate the low
+    // group by up to ~18 dB (measured on our recordings). 20 dB was chosen on
+    // the synthetic "acoustic" set: errors stop decreasing beyond it.
+    double max_twist_db = 20.0;
     int confirm_frames = 2;       // a key starts after this many consecutive windows
     int release_frames = 3;       // ... and ends after this many windows without it (tuned on the synthetic set)
     int hop_divisor = 4;          // hop = N / 4: more chances to catch short (40 ms) tones
@@ -32,6 +36,20 @@ struct Params {
     // standard, not tuned: it adapts to every sample rate and frequency.
     double freq_tolerance = 0.015;
     int fft_neighbors = -1;       // >= 0 forces a fixed +-k bins (only for experiments)
+    // Per-bin noise estimate.
+    //   false: residual = frame power - the two tone powers. Biased when the
+    //          strong tone falls between bins (Hann scalloping loss up to 28 %):
+    //          its leftover is counted as noise, which caps the SNR of the weak
+    //          tone when the twist is large. Used for the pre-registered test.
+    //   true (FFT only): median of the power spectrum (300-3400 Hz) / ln 2,
+    //          a robust noise floor that ignores tones and harmonics. Post-hoc
+    //          experiment after diagnosing the test-set errors: it improved the
+    //          synthetic set (9.7 % -> 9.0 %) but made the real recordings much
+    //          worse (22.9 % -> 64.6 %), because background music then passes as
+    //          keys ("talk-off"). The residual estimator, by charging every
+    //          non-tone component as noise, also demands that the two tones
+    //          dominate the window. Kept OFF; available for reproducibility.
+    bool robust_noise = false;
 };
 
 struct Frame {
