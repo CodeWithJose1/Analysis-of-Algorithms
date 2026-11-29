@@ -2,12 +2,12 @@ CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pedantic
 INC      := -Iinclude
 BUILD    := build
-LIB      := src/fft.cpp src/fft_plan.cpp
-HDR      := include/fft.hpp include/fft_plan.hpp
+LIB      := src/fft.cpp src/fft_plan.cpp src/bigint.cpp
+HDR      := include/fft.hpp include/fft_plan.hpp include/bigint.hpp
 # Optional CPU pinning to reduce noise, e.g.:  make bench PIN="taskset -c 2"
 PIN      ?=
 
-all: $(BUILD)/test_correctness $(BUILD)/test_optimized $(BUILD)/export_cases $(BUILD)/benchmark $(BUILD)/dtmf_demo
+all: $(BUILD)/test_correctness $(BUILD)/test_optimized $(BUILD)/test_bigint $(BUILD)/export_cases $(BUILD)/benchmark $(BUILD)/dtmf_demo
 
 $(BUILD)/%: tests/%.cpp $(LIB) $(HDR) | $(BUILD)
 	$(CXX) $(CXXFLAGS) $(INC) $< $(LIB) -o $@
@@ -37,12 +37,16 @@ FFTW_FLAGS ?= $(shell pkg-config --cflags --libs fftw3 2>/dev/null || echo -lfft
 $(BUILD)/bench_libs: bench/bench_libs.cpp $(LIB) $(HDR) | $(BUILD)
 	$(CXX) $(CXXFLAGS) $(INC) $< $(LIB) $(FFTW_FLAGS) -o $@
 
+$(BUILD)/bench_bigint: bench/bench_bigint.cpp $(LIB) $(HDR) | $(BUILD)
+	$(CXX) $(CXXFLAGS) $(INC) $< $(LIB) -o $@
+
 $(BUILD):
 	mkdir -p $(BUILD)
 
-test: $(BUILD)/test_correctness $(BUILD)/test_optimized
+test: $(BUILD)/test_correctness $(BUILD)/test_optimized $(BUILD)/test_bigint
 	./$(BUILD)/test_correctness
 	./$(BUILD)/test_optimized
+	./$(BUILD)/test_bigint
 
 validate: $(BUILD)/export_cases
 	mkdir -p data
@@ -83,6 +87,16 @@ bench-libs-quick: $(BUILD)/bench_libs system-info
 	$(PIN) ./$(BUILD)/bench_libs --quick results
 	$(PIN) python3 scripts/bench_numpy.py --quick results
 
+bench-bigint: $(BUILD)/bench_bigint system-info
+	mkdir -p data
+	$(PIN) ./$(BUILD)/bench_bigint results data
+	python3 scripts/verify_bigint.py results data
+
+bench-bigint-quick: $(BUILD)/bench_bigint system-info
+	mkdir -p data
+	$(PIN) ./$(BUILD)/bench_bigint --quick results data
+	python3 scripts/verify_bigint.py results data
+
 dtmf: $(BUILD)/dtmf_demo
 	mkdir -p results
 	./$(BUILD)/dtmf_demo results
@@ -100,9 +114,12 @@ plots-cases:
 plots-libs:
 	python3 scripts/plot_libs.py results figures
 
+plots-bigint:
+	python3 scripts/plot_bigint.py results figures
+
 clean:
 	rm -rf $(BUILD) data
 
-.PHONY: all test validate system-info bench bench-quick bench-opt bench-opt-quick bench-cases bench-cases-quick bench-libs bench-libs-quick dtmf plots plots-opt plots-cases plots-libs clean
+.PHONY: all test validate system-info bench bench-quick bench-opt bench-opt-quick bench-cases bench-cases-quick bench-libs bench-libs-quick bench-bigint bench-bigint-quick dtmf plots plots-opt plots-cases plots-libs plots-bigint clean
 
 

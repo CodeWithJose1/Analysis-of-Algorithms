@@ -1,0 +1,23 @@
+E9 log-log slopes (digits >= 3000; theory 2, 1.585, ~1.1):
+  schoolbook  1.99
+  karatsuba   1.58
+  fft         1.21
+  crossover schoolbook -> karatsuba at ~126 digits; karatsuba -> fft at ~466 digits
+  FFT is 81x faster than schoolbook at 100,000 digits
+  FFT is 14x faster than karatsuba at 1,000,000 digits
+
+E10 exactness (largest n with an exact product, per base):
+  base       100: exact up to n =  1048576, never wrong in range
+  base      1000: exact up to n =  1048576, never wrong in range
+  base     10000: exact up to n =  1048576, never wrong in range
+  base    100000: exact up to n =   262144, first wrong at n = 1048576
+  base   1000000: exact up to n =     1024, first wrong at n = 4096
+  our base 1000 at n = 1,048,576: max error 1.8e-04 (margin 2,731x below 0.5)
+  WARNING case: 2 wrong product(s) with a SMALL rounding error (coefficients above 2^53): rounding error alone cannot certify exactness
+
+E11 N! by product tree (seconds):
+  N        digits      schoolbook  karatsuba        fft     hybrid     python
+  1000     2568             0.000      0.000      0.000      0.000      0.000
+  10000    35660            0.021      0.006      0.003      0.003      0.002
+  100000   456574           3.350      0.342      0.069      0.060      0.071
+  300000   1512852             --      2.306      0.249      0.228      0.485
