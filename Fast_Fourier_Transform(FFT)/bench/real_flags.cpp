@@ -28,7 +28,7 @@ volatile double g_sink = 0.0;
 Signal real_forward_v3(const fft::FftPlan& half, const std::vector<cd>& w, const std::vector<double>& x) {
     const std::size_t h = x.size() / 2;
     Signal z(h);
-    std::memcpy(z.data(), x.data(), x.size() * sizeof(double));
+    std::copy(x.begin(), x.end(), reinterpret_cast<double*>(z.data()));
     half.forward_radix4(z);
     Signal X(h + 1);
     X[0] = cd(z[0].real() + z[0].imag(), 0.0);

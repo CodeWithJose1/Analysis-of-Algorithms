@@ -2,6 +2,8 @@
 #include "fft_plan.hpp"
 
 #include <cmath>
+#include <algorithm>
+#include <cstring>
 #include <stdexcept>
 #include <utility>
 
@@ -159,17 +161,33 @@ RealFftPlan::RealFftPlan(std::size_t n) : n_(n), half_(n >= 2 ? n / 2 : 1) {
 Signal RealFftPlan::forward(const std::vector<double>& x) const {
     if (x.size() != n_) throw std::invalid_argument("RealFftPlan::forward: wrong size");
     const std::size_t h = n_ / 2;
+
+    // Packing z[m] = x[2m] + i x[2m+1] is a plain copy: the C++ standard
+    // guarantees that an array of std::complex<double> has the layout of an
+    // array of (re, im) double pairs.
     Signal z(h);
-    for (std::size_t m = 0; m < h; ++m) z[m] = cd(x[2 * m], x[2 * m + 1]);
+    std::copy(x.begin(), x.end(), reinterpret_cast<double*>(z.data()));
     half_.forward_radix4(z);
 
+    // Separation. The extremes k = 0 and k = N/2 only need Z[0]:
+    //   X[0] = Re Z[0] + Im Z[0],   X[N/2] = Re Z[0] - Im Z[0].
     Signal X(h + 1);
-    for (std::size_t k = 0; k <= h; ++k) {
-        const cd zk = z[k == h ? 0 : k];
-        const cd zc = std::conj(z[k == 0 ? 0 : h - k]);
-        const cd e = 0.5 * (zk + zc);
-        const cd o = cd(0.0, -0.5) * (zk - zc);  // (zk - zc) / (2i)
-        X[k] = e + w_[k] * o;
+    X[0] = cd(z[0].real() + z[0].imag(), 0.0);
+    X[h] = cd(z[0].real() - z[0].imag(), 0.0);
+
+    // For 0 < k < N/2, written with explicit real arithmetic. Presentation II
+    // found that the same loop written with std::complex multiplication can
+    // run ~2.4x slower depending on the compiler and flags (auto-vectorization
+    // combined with the infinity/NaN semantics of complex multiplication);
+    // this form is fast with every flag set tested (scripts/flag_bisect.sh).
+    const double* zd = reinterpret_cast<const double*>(z.data());
+    for (std::size_t k = 1; k < h; ++k) {
+        const double ar = zd[2 * k], ai = zd[2 * k + 1];               // Z[k]
+        const double br = zd[2 * (h - k)], bi = -zd[2 * (h - k) + 1];  // conj(Z[N/2-k])
+        const double er = 0.5 * (ar + br), ei = 0.5 * (ai + bi);        // E[k]
+        const double orr = 0.5 * (ai - bi), oi = -0.5 * (ar - br);      // O[k] = (Z - conj)/(2i)
+        const double wr = w_[k].real(), wi = w_[k].imag();               // W_N^k
+        X[k] = cd(er + wr * orr - wi * oi, ei + wr * oi + wi * orr);    // E + W O
     }
     return X;
 }
