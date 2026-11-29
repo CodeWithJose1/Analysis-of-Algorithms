@@ -1,0 +1,21 @@
+Hidden constant, ns per N*log2(N) (median over N >= 256), -O2:
+  Pres. I: iterative (table)         3.33
+  Pres. I: iterative (recurrence)    2.97
+  Plan, radix-2                      0.73
+  Plan, radix-4                      0.59
+  Plan, real input                   0.36
+
+Median speed-up over Presentation I iterative (table), N >= 256:
+  Pres. I: iterative (recurrence)   1.10x
+  Plan, radix-2                     4.46x
+  Plan, radix-4                     5.51x
+  Plan, real input                  9.23x
+  radix-4 vs radix-2 plan: 20% less time
+  real input vs complex radix-4: 1.6x faster
+  Plan, radix-4, -O3 native         5.72x
+  Plan, real input, -O3 native      4.86x
+  compiler flags alone (radix-4): 1.03x
+
+Plan cost: median 2.3 radix-4 transforms; pays for itself after 0.5 transforms (vs Pres. I table)
+
+Accuracy: radix-4 forward error 4.17e-16 at N=8192, round trip 5.63e-16 at N=4194304

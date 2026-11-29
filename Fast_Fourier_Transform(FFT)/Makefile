@@ -2,26 +2,38 @@ CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pedantic
 INC      := -Iinclude
 BUILD    := build
-LIB      := src/fft.cpp
+LIB      := src/fft.cpp src/fft_plan.cpp
+HDR      := include/fft.hpp include/fft_plan.hpp
 # Optional CPU pinning to reduce noise, e.g.:  make bench PIN="taskset -c 2"
 PIN      ?=
 
-all: $(BUILD)/test_correctness $(BUILD)/export_cases $(BUILD)/benchmark $(BUILD)/dtmf_demo
+all: $(BUILD)/test_correctness $(BUILD)/test_optimized $(BUILD)/export_cases $(BUILD)/benchmark $(BUILD)/dtmf_demo
 
-$(BUILD)/%: tests/%.cpp $(LIB) include/fft.hpp | $(BUILD)
+$(BUILD)/%: tests/%.cpp $(LIB) $(HDR) | $(BUILD)
 	$(CXX) $(CXXFLAGS) $(INC) $< $(LIB) -o $@
 
-$(BUILD)/benchmark: bench/benchmark.cpp $(LIB) include/fft.hpp | $(BUILD)
+$(BUILD)/benchmark: bench/benchmark.cpp $(LIB) $(HDR) | $(BUILD)
 	$(CXX) $(CXXFLAGS) $(INC) $< $(LIB) -o $@
 
-$(BUILD)/dtmf_demo: examples/dtmf_demo.cpp $(LIB) include/fft.hpp | $(BUILD)
+$(BUILD)/dtmf_demo: examples/dtmf_demo.cpp $(LIB) $(HDR) | $(BUILD)
 	$(CXX) $(CXXFLAGS) $(INC) $< $(LIB) -o $@
+
+# Presentation II: optimized transforms, built with the course flags (-O2)
+# and with aggressive flags for this CPU, to separate algorithmic gains from compiler gains.
+NATIVE_FLAGS ?= -std=c++17 -O3 -march=native -Wall -Wextra -pedantic
+
+$(BUILD)/bench_opt: bench/bench_opt.cpp $(LIB) $(HDR) | $(BUILD)
+	$(CXX) $(CXXFLAGS) $(INC) $< $(LIB) -o $@
+
+$(BUILD)/bench_opt_native: bench/bench_opt.cpp $(LIB) $(HDR) | $(BUILD)
+	$(CXX) $(NATIVE_FLAGS) $(INC) $< $(LIB) -o $@
 
 $(BUILD):
 	mkdir -p $(BUILD)
 
-test: $(BUILD)/test_correctness
+test: $(BUILD)/test_correctness $(BUILD)/test_optimized
 	./$(BUILD)/test_correctness
+	./$(BUILD)/test_optimized
 
 validate: $(BUILD)/export_cases
 	mkdir -p data
@@ -40,16 +52,28 @@ bench: $(BUILD)/benchmark system-info
 bench-quick: $(BUILD)/benchmark system-info
 	$(PIN) ./$(BUILD)/benchmark --quick results
 
+bench-opt: $(BUILD)/bench_opt $(BUILD)/bench_opt_native system-info
+	$(PIN) ./$(BUILD)/bench_opt results
+	$(PIN) ./$(BUILD)/bench_opt_native --tag native results
+
+bench-opt-quick: $(BUILD)/bench_opt $(BUILD)/bench_opt_native system-info
+	$(PIN) ./$(BUILD)/bench_opt --quick results
+	$(PIN) ./$(BUILD)/bench_opt_native --quick --tag native results
+
 dtmf: $(BUILD)/dtmf_demo
 	mkdir -p results
 	./$(BUILD)/dtmf_demo results
 
 plots:
 	python3 scripts/plot_results.py results figures
+	@if [ -f results/opt_timing.csv ]; then python3 scripts/plot_opt.py results figures; fi
+
+plots-opt:
+	python3 scripts/plot_opt.py results figures
 
 clean:
 	rm -rf $(BUILD) data
 
-.PHONY: all test validate system-info bench bench-quick dtmf plots clean
+.PHONY: all test validate system-info bench bench-quick bench-opt bench-opt-quick dtmf plots plots-opt clean
 
 
