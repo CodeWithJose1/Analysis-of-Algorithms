@@ -31,6 +31,12 @@ $(BUILD)/bench_opt_native: bench/bench_opt.cpp $(LIB) $(HDR) | $(BUILD)
 $(BUILD)/bench_cases: bench/bench_cases.cpp $(LIB) $(HDR) | $(BUILD)
 	$(CXX) $(CXXFLAGS) $(INC) $< $(LIB) -o $@
 
+# Step 3: comparison with FFTW (Fedora: sudo dnf install fftw-devel) and NumPy.
+FFTW_FLAGS ?= $(shell pkg-config --cflags --libs fftw3 2>/dev/null || echo -lfftw3)
+
+$(BUILD)/bench_libs: bench/bench_libs.cpp $(LIB) $(HDR) | $(BUILD)
+	$(CXX) $(CXXFLAGS) $(INC) $< $(LIB) $(FFTW_FLAGS) -o $@
+
 $(BUILD):
 	mkdir -p $(BUILD)
 
@@ -69,6 +75,14 @@ bench-cases: $(BUILD)/bench_cases system-info
 bench-cases-quick: $(BUILD)/bench_cases system-info
 	$(PIN) ./$(BUILD)/bench_cases --quick results
 
+bench-libs: $(BUILD)/bench_libs system-info
+	$(PIN) ./$(BUILD)/bench_libs results
+	$(PIN) python3 scripts/bench_numpy.py results
+
+bench-libs-quick: $(BUILD)/bench_libs system-info
+	$(PIN) ./$(BUILD)/bench_libs --quick results
+	$(PIN) python3 scripts/bench_numpy.py --quick results
+
 dtmf: $(BUILD)/dtmf_demo
 	mkdir -p results
 	./$(BUILD)/dtmf_demo results
@@ -83,9 +97,12 @@ plots-opt:
 plots-cases:
 	python3 scripts/plot_cases.py results figures
 
+plots-libs:
+	python3 scripts/plot_libs.py results figures
+
 clean:
 	rm -rf $(BUILD) data
 
-.PHONY: all test validate system-info bench bench-quick bench-opt bench-opt-quick bench-cases bench-cases-quick dtmf plots plots-opt plots-cases clean
+.PHONY: all test validate system-info bench bench-quick bench-opt bench-opt-quick bench-cases bench-cases-quick bench-libs bench-libs-quick dtmf plots plots-opt plots-cases plots-libs clean
 
 

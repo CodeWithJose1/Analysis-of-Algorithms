@@ -1,0 +1,21 @@
+Libraries: fftw-3.3.10-sse2-avx-avx2-avx2_128; numpy 2.4.6
+
+Median time relative to FFTW MEASURE (N >= 256):
+  Ours, Presentation I        16.99x  (vs FFTW, MEASURE)
+  Ours, plan radix-4           3.71x  (vs FFTW, MEASURE)
+  FFTW, ESTIMATE               2.17x  (vs FFTW, MEASURE)
+  NumPy (pocketfft)            3.54x  (vs FFTW, MEASURE)
+  Ours, real input             4.09x  (vs FFTW r2c, MEASURE)
+  NumPy rfft                   3.51x  (vs FFTW r2c, MEASURE)
+  ours radix-4 vs FFTW: N in [256, 4096] 3.9x, N >= 2^18 3.8x
+  NumPy call at N=16: 2.32 us (mostly Python call overhead)
+  ours radix-4 time / NumPy time, small N [256, 2048]: 0.49
+  ours radix-4 time / NumPy time, mid N [4096, 16384]: 1.05
+  ours radix-4 time / NumPy time, large N [32768, 4194304]: 0.98
+
+Planning: FFTW MEASURE takes a median 944x longer than our plan,
+  i.e. as long as 6231 of its own transforms (N >= 256)
+
+Accuracy (forward, N=8192): FFTW 2.56e-16, ours 4.17e-16
+
+Accuracy (roundtrip, N=4194304): FFTW 4.88e-16, ours 5.63e-16
