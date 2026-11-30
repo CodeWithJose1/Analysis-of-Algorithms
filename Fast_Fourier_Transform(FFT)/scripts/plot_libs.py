@@ -73,8 +73,8 @@ def per_nlogn(m):
 
 
 # ---------------------------------------------------------------- Fig 14
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.7))
-fig.subplots_adjust(wspace=0.3)
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.5, 5.0))  # one IEEE column
+fig.subplots_adjust(hspace=0.45)
 for ax, group, title in [(a1, ["pI_table", "ours_radix4", "numpy_fft", "scipy_fft", "fftw_estimate", "fftw_measure"],
                           "Complex input"),
                          (a2, ["ours_real", "numpy_rfft", "scipy_rfft", "fftw_r2c_measure"], "Real input")]:

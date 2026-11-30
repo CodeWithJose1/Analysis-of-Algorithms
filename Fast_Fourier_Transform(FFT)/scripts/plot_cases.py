@@ -52,7 +52,7 @@ METHODS = [("pI_table", "Pres. I (table)", "C3"), ("plan_radix4", "Plan radix-4"
            ("real_radix4", "Plan real input", "C4"), ("plan_radix4_ftz", "Plan radix-4 + FTZ/DAZ", "C9")]
 METHODS = [m for m in METHODS if (m[0], Nmax) in t]
 
-fig, ax = plt.subplots(figsize=(7.0, 2.6))
+fig, ax = plt.subplots(figsize=(3.5, 2.9))  # one IEEE column
 width = 0.8 / len(METHODS)
 x = np.arange(len(INPUTS))
 for i, (m, label, col) in enumerate(METHODS):
@@ -62,10 +62,10 @@ for i, (m, label, col) in enumerate(METHODS):
 ax.set_yscale("log")
 ax.axhline(1, color="k", lw=0.8)
 ax.set_xticks(x)
-ax.set_xticklabels(INPUTS)
+ax.set_xticklabels(INPUTS, rotation=40, ha="right")
 ax.set_ylabel("time / time with Gaussian input")
 ax.set_title(f"Same N = {Nmax}, different input content")
-ax.legend(ncol=2)
+ax.legend(ncol=1, fontsize=5.5, loc="upper left")
 save(fig, "fig11_input_cases")
 
 summary.append(f"E6 (N={Nmax}): time relative to Gaussian input")
@@ -98,8 +98,8 @@ MEM_LABELS = [("naive_dft", "Naive DFT", "C7"), ("fft_recursive", "FFT recursive
               ("pI_recurrence_inplace", "Pres. I iterative (recurrence)", "C2"),
               ("plan_build", "Plan construction", "C8"), ("plan_radix4_inplace", "Plan radix-4 (execute)", "C0"),
               ("real_radix4", "Plan real input", "C4"), ("bluestein", "Bluestein, N = 2^k + 1", "C5")]
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.8))
-fig.subplots_adjust(wspace=0.3)
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.5, 5.0))  # one IEEE column
+fig.subplots_adjust(hspace=0.45)
 for m, label, col in MEM_LABELS:
     if m not in M:
         continue
@@ -115,7 +115,7 @@ for ax in (a1, a2):
     ax.set_xlabel("N")
     ax.set_ylim(bottom=-0.5)
 handles, labels = a1.get_legend_handles_labels()
-fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=6, bbox_to_anchor=(0.5, -0.12))
+fig.legend(handles, labels, loc="lower center", ncol=2, fontsize=5.5, bbox_to_anchor=(0.5, -0.13))
 save(fig, "fig12_memory")
 
 summary.append("\nE7 memory at the largest N (in units of the input size, 16 N bytes):")

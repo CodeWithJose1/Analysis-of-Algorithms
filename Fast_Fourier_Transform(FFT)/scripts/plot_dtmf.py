@@ -49,7 +49,9 @@ G = defaultdict(dict)
 for r in load(os.path.join(RES, "goertzel_vs_fft.csv")):
     G[int(r["N"])][(r["method"], int(r["K"]))] = float(r["seconds"])
 Ns = sorted(G)
-fig, axes = plt.subplots(1, len(Ns), figsize=(7.0, 2.3), sharey=False)
+fig, axes = plt.subplots(2, 2, figsize=(3.5, 3.8), sharey=False)  # one IEEE column, 2x2
+fig.subplots_adjust(hspace=0.55, wspace=0.35)
+axes = axes.ravel()
 summary.append("Goertzel (K frequencies) vs real FFT (all bins), time per window:")
 for ax, n in zip(np.atleast_1d(axes), Ns):
     ks = sorted(k for (m, k) in G[n] if m == "goertzel")
@@ -72,9 +74,10 @@ for ax, n in zip(np.atleast_1d(axes), Ns):
         macros.update({"GoertzelSepEight": f"{sep[ks.index(8)] / fft_t:.1f}",
                        "GoertzelInterEight": f"{inter[ks.index(8)] / fft_t:.1f}",
                        "InterleaveGain": f"{sep[ks.index(8)] / inter[ks.index(8)]:.1f}"})
-np.atleast_1d(axes)[0].set_ylabel("time per window (us)")
+for i_ax in (0, 2):
+    axes[i_ax].set_ylabel("time per window (us)")
 h, l = np.atleast_1d(axes)[0].get_legend_handles_labels()
-fig.legend(h, l, loc="lower center", ncol=3, fontsize=6.5, bbox_to_anchor=(0.5, -0.1))
+fig.legend(h, l, loc="lower center", ncol=1, fontsize=6, bbox_to_anchor=(0.5, -0.16))
 save(fig, "fig19_goertzel_vs_fft")
 macros["CrossNs"] = ", ".join(str(n) for n in Ns)
 
@@ -187,11 +190,11 @@ win = np.hanning(n)
 spec = np.array([np.abs(np.fft.rfft(win * x[s:s + n])) for s in range(0, len(x) - n, hop)])
 t_spec = (np.arange(len(spec)) * hop + n / 2) / fs
 f_bins = np.fft.rfftfreq(n, 1 / fs)
-fig, (a1, a2) = plt.subplots(2, 1, figsize=(7.0, 3.6), sharex=True, gridspec_kw={"height_ratios": [1, 2]})
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.5, 3.4), sharex=True, gridspec_kw={"height_ratios": [1, 2]})
 fig.subplots_adjust(hspace=0.1)
 a1.plot(np.arange(len(x)) / fs, x, lw=0.4, color="C0")
 a1.set_ylabel("amplitude")
-a1.set_title(f"{file} ({which}): expected {expected}, decoded {decoded}")
+a1.set_title(f"{file} ({which})\nexpected {expected}, decoded {decoded}", fontsize=7)
 band = f_bins <= 1800
 a2.pcolormesh(t_spec, f_bins[band], 20 * np.log10(spec[:, band].T + 1e-9), shading="auto", cmap="magma")
 for f0 in [697, 770, 852, 941, 1209, 1336, 1477, 1633]:
@@ -200,7 +203,7 @@ prev = "-"
 for fr in frames:
     k = fr["key"]
     if k != "-" and k != prev:
-        a2.text(float(fr["time_s"]), 1720, k, color="cyan", fontsize=8, ha="center", fontweight="bold")
+        a2.text(float(fr["time_s"]), 1720, k, color="cyan", fontsize=6.5, ha="center", fontweight="bold")
     prev = k
 a2.set_ylabel("frequency (Hz)")
 a2.set_xlabel("time (s)")

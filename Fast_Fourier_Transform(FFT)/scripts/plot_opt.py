@@ -168,8 +168,8 @@ E = load("opt_error.csv")
 E1 = load("error.csv")  # Presentation I errors, if available
 fwd = series(E, "mean_error", kind="forward")
 rt = series(E, "mean_error", kind="roundtrip")
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.6))
-fig.subplots_adjust(wspace=0.35)
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.5, 4.8))  # one IEEE column
+fig.subplots_adjust(hspace=0.45)
 if E1:
     f1 = series(E1, "mean_error", kind="forward")
     r1 = series(E1, "mean_error", kind="roundtrip")

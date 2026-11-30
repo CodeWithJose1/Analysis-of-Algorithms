@@ -98,8 +98,8 @@ for m_slow, key in [("schoolbook", "FftOverSchool"), ("karatsuba", "FftOverKara"
 
 # ------------------------------------------------------------- E10 exactness
 E = load("bigint_exactness.csv")
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.7))
-fig.subplots_adjust(wspace=0.3)
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.5, 5.0))  # one IEEE column
+fig.subplots_adjust(hspace=0.45)
 bases = sorted({float(r["base"]) for r in E})
 for i, B in enumerate(bases):
     rows = [r for r in E if float(r["base"]) == B]
